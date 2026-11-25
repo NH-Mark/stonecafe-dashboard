@@ -210,7 +210,7 @@ export default function SalesDashboard() {
 
         <div className="space-y-6">
 
-            <DailyEmailSummary />
+            {/* <DailyEmailSummary /> */}
             <SalesFilters
                 orderTypes={orderTypes}
                 locations={visibleLocations}
