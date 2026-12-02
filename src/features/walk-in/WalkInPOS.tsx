@@ -25,6 +25,7 @@ import {
 
 import { POSNav } from "./components/POSNav";
 import { useOrderKitchenSync } from "./hooks/useOrderKitchenSync";
+import { useAutoLocationOrderDiscount } from "./hooks/useAutoLocationOrderDiscount";
 import { useSearchParams } from "next/navigation";
 import { getOrder } from "./orders.service";
 import { MenuItem } from "@/types/menu-item";
@@ -96,6 +97,8 @@ export function WalkInPOS() {
     const searchParams = useSearchParams();
     const requestedOrderId = searchParams.get("orderId");
     const activeLocationId = Number(Cookies.get("active_location_id"));
+
+    useAutoLocationOrderDiscount(activeLocationId);
 
     const [cartOrderId, setCartOrderId] =
         useState<string | null>(null);

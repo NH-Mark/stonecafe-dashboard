@@ -15,6 +15,10 @@ import {
     getGrossLineTotal,
     getItemPrice,
 } from "../utils/cart-price";
+import {
+    getRoundedDiscountBreakdown,
+    getRoundedOrderTotal,
+} from "../config/auto-order-discount";
 
 type SyncMode =
     | "new-items"
@@ -302,7 +306,7 @@ export function useOrderMutation(
                     0
                 );
 
-            const orderDiscountAmount =
+            const rawOrderDiscountAmount =
                 order.orderDiscount
                     ? order.orderDiscount.type ===
                         "percentage"
@@ -320,16 +324,33 @@ export function useOrderMutation(
                         )
                     : 0;
 
-            const discountAmount =
+            const rawDiscountAmount =
                 itemDiscount +
-                orderDiscountAmount;
+                rawOrderDiscountAmount;
 
-            const total =
+            const rawTotal =
                 Math.max(
                     subtotal -
-                    discountAmount,
+                    rawDiscountAmount,
                     0
                 );
+
+            const total =
+                getRoundedOrderTotal(
+                    rawTotal,
+                    order.orderDiscount
+                );
+
+            const {
+                orderDiscountAmount,
+                discountAmount,
+            } = getRoundedDiscountBreakdown(
+                subtotal,
+                itemDiscount,
+                rawOrderDiscountAmount,
+                total,
+                order.orderDiscount
+            );
 
             const payload:
                 UpdateOrderPayload = {

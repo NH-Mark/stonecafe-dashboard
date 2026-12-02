@@ -16,6 +16,21 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Auto Order Discount by Location
+
+You can auto-apply an order-level discount in walk-in POS for one location by setting:
+
+```bash
+NEXT_PUBLIC_AUTO_DISCOUNT_LOCATION_ID=1
+NEXT_PUBLIC_AUTO_DISCOUNT_ID=3
+```
+
+Behavior:
+
+- Auto applies the configured discount when cart has at least one item and active location matches.
+- Auto removes that discount when cart becomes empty or active location changes.
+- If cashier manually selects a different order discount, manual discount is kept.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

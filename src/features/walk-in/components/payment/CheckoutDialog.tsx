@@ -39,6 +39,7 @@ import {
     getGrossLineTotal,
     getLineTotal,
 } from "@/features/walk-in/utils/cart-price";
+import { getRoundedOrderTotal } from "@/features/walk-in/config/auto-order-discount";
 
 import {
     PaymentMethod,
@@ -284,11 +285,17 @@ export function CheckoutDialog({
         orderDiscountAmount;
 
 
-    const total =
+    const rawTotal =
         Math.max(
             afterItemDiscount -
             orderDiscountAmount,
             0
+        );
+
+    const total =
+        getRoundedOrderTotal(
+            rawTotal,
+            orderDiscount
         );
 
 

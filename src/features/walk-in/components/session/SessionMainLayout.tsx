@@ -1,5 +1,7 @@
 "use client";
 
+import Cookies from "js-cookie";
+
 import {
     useState,
 } from "react";
@@ -21,6 +23,8 @@ import {
 } from "./EmptyActiveOrder";
 
 import {
+
+    
     Category,
 } from "@/types/category";
 
@@ -36,6 +40,7 @@ import {
     X,
 } from "lucide-react";
 import { useOrderKitchenSync } from "../../hooks/useOrderKitchenSync";
+import { useAutoLocationOrderDiscount } from "../../hooks/useAutoLocationOrderDiscount";
 
 interface SessionMainLayoutProps {
     sessionId: number;
@@ -71,6 +76,12 @@ export function SessionMainLayout({
     onOrderCancelled
 }: SessionMainLayoutProps) {
     useOrderKitchenSync();
+
+    const activeLocationId = Number(
+        Cookies.get("active_location_id")
+    );
+
+    useAutoLocationOrderDiscount(activeLocationId);
 
 
     const [

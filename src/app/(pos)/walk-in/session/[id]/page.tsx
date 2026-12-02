@@ -69,6 +69,7 @@ import {
 import {
     getLineTotal,
 } from "@/features/walk-in/utils/cart-price";
+import { getRoundedOrderTotal } from "@/features/walk-in/config/auto-order-discount";
 
 import {
     Header,
@@ -416,9 +417,7 @@ export default function DiningSessionPage() {
                         0
                     );
 
-                if (
-                    !order.orderDiscount
-                ) {
+                if (!order.orderDiscount) {
                     return subtotal;
                 }
 
@@ -429,33 +428,34 @@ export default function DiningSessionPage() {
                             .value
                     );
 
-                if (
+                const rawTotal =
                     order
                         .orderDiscount
                         .type ===
                     "percentage"
-                ) {
-                    const discountAmount =
-                        subtotal *
-                        (
-                            discountValue /
-                            100
+                        ? Math.max(
+                            subtotal -
+                                (
+                                    subtotal *
+                                    (
+                                        discountValue /
+                                        100
+                                    )
+                                ),
+                            0
+                        )
+                        : Math.max(
+                            subtotal -
+                                Math.min(
+                                    discountValue,
+                                    subtotal
+                                ),
+                            0
                         );
 
-                    return Math.max(
-                        subtotal -
-                            discountAmount,
-                        0
-                    );
-                }
-
-                return Math.max(
-                    subtotal -
-                        Math.min(
-                            discountValue,
-                            subtotal
-                        ),
-                    0
+                return getRoundedOrderTotal(
+                    rawTotal,
+                    order.orderDiscount
                 );
             },
             []
@@ -508,14 +508,22 @@ export default function DiningSessionPage() {
                                     orderId
                                 ];
 
+                            const backendOrderDiscount =
+                                order.discounts?.[0]?.discount ??
+                                order.discounts?.[0] ??
+                                null;
+
                             const total =
                                 localOrder
                                     ? getOrderTotal(
                                           localOrder
                                       )
-                                    : Number(
-                                          order.total
-                                      );
+                                    : getRoundedOrderTotal(
+                                        Number(
+                                            order.total
+                                        ),
+                                        backendOrderDiscount
+                                    );
 
                             const status =
                                 localOrder?.status ??

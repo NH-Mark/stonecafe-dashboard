@@ -14,6 +14,10 @@ import {
     getGrossLineTotal,
     getItemPrice,
 } from "../utils/cart-price";
+import {
+    getRoundedDiscountBreakdown,
+    getRoundedOrderTotal,
+} from "../config/auto-order-discount";
 
 import { Separator } from "@base-ui/react";
 
@@ -272,7 +276,7 @@ export function OrderCart({
             0
         );
 
-    const orderDiscountAmount =
+    const rawOrderDiscountAmount =
         orderDiscount
             ? orderDiscount.type ===
                 "percentage"
@@ -290,16 +294,33 @@ export function OrderCart({
                 )
             : 0;
 
-    const discountAmount =
+    const rawDiscountAmount =
         itemDiscount +
-        orderDiscountAmount;
+        rawOrderDiscountAmount;
 
-    const total =
+    const rawTotal =
         Math.max(
             subtotal -
-            discountAmount,
+            rawDiscountAmount,
             0
         );
+
+    const total =
+        getRoundedOrderTotal(
+            rawTotal,
+            orderDiscount
+        );
+
+    const {
+        orderDiscountAmount,
+        discountAmount,
+    } = getRoundedDiscountBreakdown(
+        subtotal,
+        itemDiscount,
+        rawOrderDiscountAmount,
+        total,
+        orderDiscount
+    );
 
     /*
     |--------------------------------------------------------------------------

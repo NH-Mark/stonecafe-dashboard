@@ -40,6 +40,7 @@ import {
 import {
     getLineTotal,
 } from "@/features/walk-in/utils/cart-price";
+import { getRoundedOrderTotal } from "@/features/walk-in/config/auto-order-discount";
 
 import {
     createTablePayment,
@@ -321,6 +322,23 @@ export function TablePaymentDialog({
                             order.total ?? 0
                         );
 
+                    const orderWithDiscounts =
+                        order as
+                            typeof order & {
+                                discounts?: unknown;
+                            };
+
+                    const backendOrderDiscount =
+                        Array.isArray(orderWithDiscounts.discounts)
+                            ? orderWithDiscounts.discounts[0]
+                            : orderWithDiscounts.discounts;
+
+                    total =
+                        getRoundedOrderTotal(
+                            total,
+                            backendOrderDiscount
+                        );
+
                     /*
                     |------------------------------------------------------------------
                     | Use local cart total when available
@@ -381,6 +399,12 @@ export function TablePaymentDialog({
                                         0
                                     );
                             }
+
+                            total =
+                                getRoundedOrderTotal(
+                                    total,
+                                    discount
+                                );
 
                         } else {
 
