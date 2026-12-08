@@ -61,7 +61,11 @@ export interface TopItem {
   category_name: string | null;
   qty: number;
   sales: number;
+    total_amount?: number;
+    total_discount?: number;
+    gross_total?: number;
   cogs: number;
+    gross_profit?: number;
   profitability: {
     percentage: number;
     amount: number;

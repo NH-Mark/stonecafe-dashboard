@@ -70,7 +70,16 @@ function buildExportRows(items: TopItem[]) {
         "Item Code": getItemCode(item),
         "Total Sold": normalizeNumber(item.qty),
         "Total Amount": normalizeNumber(item.sales),
+        "Total Discount": normalizeNumber(item.total_discount),
+        "Gross Total": normalizeNumber(item.gross_total ?? (Number(item.sales ?? 0) + Number(item.total_discount ?? 0))),
         "Total COGS": normalizeNumber(item.cogs),
+        "Gross Profit": normalizeNumber(
+            item.gross_profit ??
+            (
+                Number(item.gross_total ?? (Number(item.sales ?? 0) + Number(item.total_discount ?? 0))) -
+                Number(item.cogs ?? 0)
+            )
+        ),
         "profit%": normalizeProfitability(
             item.profitability?.percentage
         ),
@@ -138,7 +147,19 @@ export default function TopSellingItemsDialog({ data }: Props) {
         return filteredData.reduce(
             (acc, item) => {
                 acc.totalAmount += Number(item.sales ?? 0);
+                acc.totalDiscount += Number(item.total_discount ?? 0);
+                acc.grossTotal += Number(
+                    item.gross_total ??
+                    (Number(item.sales ?? 0) + Number(item.total_discount ?? 0))
+                );
                 acc.totalCogs += Number(item.cogs ?? 0);
+                acc.grossProfit += Number(
+                    item.gross_profit ??
+                    (
+                        Number(item.gross_total ?? (Number(item.sales ?? 0) + Number(item.total_discount ?? 0))) -
+                        Number(item.cogs ?? 0)
+                    )
+                );
                 acc.totalProfitability += Number(
                     item.profitability?.percentage ?? 0
                 );
@@ -147,7 +168,10 @@ export default function TopSellingItemsDialog({ data }: Props) {
             },
             {
                 totalAmount: 0,
+                totalDiscount: 0,
+                grossTotal: 0,
                 totalCogs: 0,
+                grossProfit: 0,
                 totalProfitability: 0,
             }
         );
@@ -165,7 +189,10 @@ export default function TopSellingItemsDialog({ data }: Props) {
                     "Item Code",
                     "Total Sold",
                     "Total Amount",
+                    "Total Discount",
+                    "Gross Total",
                     "Total COGS",
+                    "Gross Profit",
                     "profit%",
                 ],
             }
@@ -302,7 +329,7 @@ export default function TopSellingItemsDialog({ data }: Props) {
                         />
 
                         <div className="mt-4 rounded-xl border border-[#d9d9d8] bg-white p-4">
-                            <div className="grid gap-3 sm:grid-cols-3">
+                            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                                 <div className="rounded-lg bg-[#f8f8f7] p-3">
                                     <p className="text-xs text-muted-foreground">
                                         Total Amount
@@ -314,10 +341,37 @@ export default function TopSellingItemsDialog({ data }: Props) {
 
                                 <div className="rounded-lg bg-[#f8f8f7] p-3">
                                     <p className="text-xs text-muted-foreground">
+                                        Total Discount
+                                    </p>
+                                    <p className="text-base font-semibold text-[#40332a]">
+                                        QAR {formatWithoutRounding(totals.totalDiscount, 2)}
+                                    </p>
+                                </div>
+
+                                <div className="rounded-lg bg-[#f8f8f7] p-3">
+                                    <p className="text-xs text-muted-foreground">
+                                        Gross Total
+                                    </p>
+                                    <p className="text-base font-semibold text-[#40332a]">
+                                        QAR {formatWithoutRounding(totals.grossTotal, 2)}
+                                    </p>
+                                </div>
+
+                                <div className="rounded-lg bg-[#f8f8f7] p-3">
+                                    <p className="text-xs text-muted-foreground">
                                         Total COGS
                                     </p>
                                     <p className="text-base font-semibold text-[#40332a]">
                                         QAR {formatWithoutRounding(totals.totalCogs, 2)}
+                                    </p>
+                                </div>
+
+                                <div className="rounded-lg bg-[#f8f8f7] p-3">
+                                    <p className="text-xs text-muted-foreground">
+                                        Gross Profit
+                                    </p>
+                                    <p className="text-base font-semibold text-[#40332a]">
+                                        QAR {formatWithoutRounding(totals.grossProfit, 2)}
                                     </p>
                                 </div>
 
