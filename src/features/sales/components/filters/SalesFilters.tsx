@@ -387,7 +387,7 @@ export default function SalesFilters({
                                     : Number(value),
                         })
                     }
-                    placeholder="All Locations"
+                    placeholder="Select Locations"
                     options={[
                         {
                             label: "All Locations",
