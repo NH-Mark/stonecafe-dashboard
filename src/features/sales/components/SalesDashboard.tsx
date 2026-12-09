@@ -4,7 +4,7 @@ import SalesFilters from "./filters/SalesFilters";
 import SalesTrendChart from "./charts/SalesTrendChart";
 import OrderTypeChart from "./charts/OrderTypeChart";
 import SalesStats from "./cards/SalesStats";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HourlyBreakdown, OrderTypeSales, SalesStat, TopItem, TopModifier } from "../sales.types";
 import { getOrderTypes, getSalesDashboard } from "../sales.service";
 import { SalesDashboardFilters } from "../sales.schema";
@@ -71,12 +71,54 @@ export default function SalesDashboard() {
             order_type: undefined,
             location_id: undefined,
         });
+    const [debouncedFilters, setDebouncedFilters] =
+        useState<SalesDashboardFilters>({
+            range: "today",
+            order_type: undefined,
+            location_id: undefined,
+        });
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
+    const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
+
+    const lastFilterKeyRef = useRef<string>("");
+    const requestIdRef = useRef(0);
 
     const [trend, setTrend] = useState([]);
 
     const router = useRouter();
+
+    function normalizeFilters(
+        value: SalesDashboardFilters
+    ): SalesDashboardFilters {
+        const normalized = Object.entries(value).reduce(
+            (acc, [key, val]) => {
+                if (
+                    val !== undefined &&
+                    val !== null &&
+                    val !== ""
+                ) {
+                    (acc as Record<string, unknown>)[key] = val;
+                }
+
+                return acc;
+            },
+            {} as SalesDashboardFilters
+        );
+
+        return normalized;
+    }
+
+    function buildFilterKey(
+        value: SalesDashboardFilters
+    ) {
+        const normalized = normalizeFilters(value);
+        const sortedEntries = Object.entries(normalized).sort(
+            ([a], [b]) => a.localeCompare(b)
+        );
+
+        return JSON.stringify(sortedEntries);
+    }
     // 1. Load permitted locations and initialize the active location.
 
     useEffect(() => {
@@ -148,6 +190,18 @@ export default function SalesDashboard() {
         initialize();
     }, [router]);
 
+    useEffect(() => {
+        const delay = hasLoadedOnce ? 300 : 0;
+
+        const timeoutId = window.setTimeout(() => {
+            setDebouncedFilters(filters);
+        }, delay);
+
+        return () => {
+            window.clearTimeout(timeoutId);
+        };
+    }, [filters, hasLoadedOnce]);
+
 
     // 2. Fetch sales only after the active location is initialized.
     useEffect(() => {
@@ -156,18 +210,37 @@ export default function SalesDashboard() {
         }
 
         if (
-            filters.range === "custom" &&
-            (!filters.start_date || !filters.end_date)
+            debouncedFilters.range === "custom" &&
+            (!debouncedFilters.start_date || !debouncedFilters.end_date)
         ) {
             return;
         }
 
         async function loadSales() {
-            setLoading(true);
+            const filterKey = buildFilterKey(debouncedFilters);
+
+            if (filterKey === lastFilterKeyRef.current) {
+                return;
+            }
+
+            lastFilterKeyRef.current = filterKey;
+            const currentRequestId = ++requestIdRef.current;
+
+            if (hasLoadedOnce) {
+                setRefreshing(true);
+            } else {
+                setLoading(true);
+            }
 
             try {
-                const response = await getSalesDashboard(filters);
-                console.log("Sales dashboard response:", response.data);
+                const response = await getSalesDashboard(
+                    normalizeFilters(debouncedFilters)
+                );
+
+                if (currentRequestId !== requestIdRef.current) {
+                    return;
+                }
+
                 setStats(response.data.stats);
                 setTrend(response.data.sales_trend);
                 setSalesOrderTypes(response.data.sales_by_order_type);
@@ -196,15 +269,21 @@ export default function SalesDashboard() {
                 setSalesByDiscountDetail(
                     discountDetail
                 );
+                setHasLoadedOnce(true);
             } catch (error) {
                 console.error("Failed to load sales dashboard:", error);
             } finally {
+                if (currentRequestId !== requestIdRef.current) {
+                    return;
+                }
+
                 setLoading(false);
+                setRefreshing(false);
             }
         }
 
         loadSales();
-    }, [filters, locationsReady]);
+    }, [debouncedFilters, hasLoadedOnce, locationsReady]);
 
     return (
 
@@ -219,6 +298,11 @@ export default function SalesDashboard() {
                 activeLocationId={activeLocationId}
                 permittedLocationIds={permittedLocationIds}
             />
+            {refreshing && (
+                <p className="text-sm text-muted-foreground">
+                    Updating dashboard...
+                </p>
+            )}
             {loading && (
                 <div>
                     <PageLoader />
