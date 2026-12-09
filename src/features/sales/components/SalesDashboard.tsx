@@ -299,9 +299,18 @@ export default function SalesDashboard() {
                 permittedLocationIds={permittedLocationIds}
             />
             {refreshing && (
-                <p className="text-sm text-muted-foreground">
-                    Updating dashboard...
-                </p>
+                <div
+                    className="rounded-xl border bg-muted/20 p-4"
+                    aria-label="Refreshing sales dashboard"
+                    aria-live="polite"
+                >
+                    <div className="mb-3 h-2 w-40 animate-pulse rounded bg-muted-foreground/30" />
+                    <div className="grid gap-2 sm:grid-cols-3">
+                        <div className="h-2 animate-pulse rounded bg-muted-foreground/25" />
+                        <div className="h-2 animate-pulse rounded bg-muted-foreground/25" />
+                        <div className="h-2 animate-pulse rounded bg-muted-foreground/25" />
+                    </div>
+                </div>
             )}
             {loading && (
                 <div>
