@@ -110,3 +110,7 @@ export async function closeEmptyDiningSession(
         `/api/pos/dining-sessions/${sessionId}`
     );
 }
+
+export async function closeDiningSession(sessionId: number) {
+    return api.post(`/api/pos/dining-sessions/${sessionId}/close`);
+}

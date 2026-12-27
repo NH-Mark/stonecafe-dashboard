@@ -1240,6 +1240,7 @@ export default function DiningSessionPage() {
                 onPaymentSuccess={
                     handlePaymentSuccess
                 }
+                onSessionClosed={() => handlePaymentSuccess([], true)}
             />
 
             <SessionOrderTabs

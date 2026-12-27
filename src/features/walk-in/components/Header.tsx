@@ -13,10 +13,21 @@ import {
     ArrowRightLeft,
     Home,
     MapPin,
+    XCircle,
 } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 import {
     useEffect,
@@ -44,6 +55,7 @@ import {
 } from "../store/useOrderStore";
 
 import {
+    closeDiningSession,
     DiningSession,
 } from "../dining-session.service";
 
@@ -135,6 +147,8 @@ interface HeaderProps {
         paidOrderIds: string[],
         sessionClosed: boolean
     ) => void;
+
+    onSessionClosed?: () => void;
 }
 
 export function Header({
@@ -148,6 +162,7 @@ export function Header({
     onOpenOrder,
     onOpenCategories,
     onPaymentSuccess,
+    onSessionClosed,
 }: HeaderProps) {
     const router = useRouter();
 
@@ -207,6 +222,8 @@ export function Header({
         tablePaymentOpen,
         setTablePaymentOpen,
     ] = useState(false);
+    const [closeSessionOpen, setCloseSessionOpen] = useState(false);
+    const [closingSession, setClosingSession] = useState(false);
 
     /*
     |--------------------------------------------------------------------------
@@ -699,6 +716,48 @@ export function Header({
         );
     }
 
+    function handleOpenCloseSession() {
+        if (hasUnsavedItemsForClose()) {
+            toast.warning("Please save or remove all unsaved items before closing the session.");
+            return;
+        }
+
+        setCloseSessionOpen(true);
+    }
+
+    async function handleCloseSession() {
+        if (!session || closingSession) return;
+
+        if (hasUnsavedItemsForClose()) {
+            toast.warning("Please save or remove all unsaved items before closing the session.");
+            return;
+        }
+
+        setClosingSession(true);
+        try {
+            await closeDiningSession(Number(session.id));
+            setCloseSessionOpen(false);
+            toast.success("Dining session closed.");
+            onSessionClosed?.();
+        } catch (error) {
+            console.error("Failed to close dining session:", error);
+            const message = typeof error === "object" && error !== null &&
+                "message" in error && typeof error.message === "string"
+                ? error.message
+                : "Unable to close dining session.";
+            toast.error(message);
+        } finally {
+            setClosingSession(false);
+        }
+    }
+
+    function hasUnsavedItemsForClose() {
+        return hasUnsavedSessionItems || Object.values(orders).some(order =>
+            String(order.id).startsWith("new-") &&
+            order.cart.some(item => !order.savedLineIds.includes(item.lineId))
+        );
+    }
+
     return (
         <>
             <header
@@ -991,6 +1050,14 @@ export function Header({
                         {/* TRANSFER TABLE */}
 
                         {sessionMode && (
+                            <Button type="button" variant="outline" disabled={!session}
+                                onClick={handleOpenCloseSession}>
+                                <XCircle className="mr-2 h-4 w-4" />
+                                Close Session
+                            </Button>
+                        )}
+
+                        {sessionMode && (
                             <Button
                                 type="button"
                                 variant="outline"
@@ -1186,6 +1253,15 @@ export function Header({
                         {/* Transfer table */}
 
                         {sessionMode && (
+                            <Button type="button" variant="outline" size="icon"
+                                className="h-10 w-10 rounded-xl" disabled={!session}
+                                onClick={handleOpenCloseSession}
+                                aria-label="Close session" title="Close session">
+                                <XCircle className="h-4 w-4" />
+                            </Button>
+                        )}
+
+                        {sessionMode && (
                             <Button
                                 type="button"
                                 variant="outline"
@@ -1290,6 +1366,25 @@ export function Header({
                 {/* ========================================================= */}
                 {/* TABLE PAYMENT                                             */}
                 {/* ========================================================= */}
+
+                <AlertDialog open={closeSessionOpen} onOpenChange={open => {
+                    if (!closingSession) setCloseSessionOpen(open);
+                }}>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Close this table session?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                The session will close only if all non-cancelled orders are paid.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel disabled={closingSession}>Cancel</AlertDialogCancel>
+                            <AlertDialogAction disabled={closingSession} onClick={() => void handleCloseSession()}>
+                                {closingSession ? "Closing..." : "Close Session"}
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
 
                 {sessionMode &&
                     paymentSession &&
