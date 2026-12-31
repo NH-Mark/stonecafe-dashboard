@@ -758,6 +758,10 @@ export function Header({
         );
     }
 
+    // Session mode has too many actions to show labels on tablet landscape.
+    const actionLabelClass = sessionMode ? "hidden 2xl:inline" : "";
+    const actionIconClass = sessionMode ? "h-4 w-4 2xl:mr-2" : "mr-2 h-4 w-4";
+
     return (
         <>
             <header
@@ -989,16 +993,12 @@ export function Header({
                                     true
                                 )
                             }
+                            aria-label="Discount"
+                            title="Discount"
                         >
-                            <Percent
-                                className="
-                                    mr-2
-                                    h-4
-                                    w-4
-                                "
-                            />
+                            <Percent className={actionIconClass} />
 
-                            Discount
+                            <span className={actionLabelClass}>Discount</span>
                         </Button>
 
                         {/* NOTE */}
@@ -1014,16 +1014,12 @@ export function Header({
                                     true
                                 )
                             }
+                            aria-label="Note"
+                            title="Note"
                         >
-                            <MessageSquare
-                                className="
-                                    mr-2
-                                    h-4
-                                    w-4
-                                "
-                            />
+                            <MessageSquare className={actionIconClass} />
 
-                            Note
+                            <span className={actionLabelClass}>Note</span>
                         </Button>
 
                         {/* PAY TABLE */}
@@ -1051,9 +1047,10 @@ export function Header({
 
                         {sessionMode && (
                             <Button type="button" variant="outline" disabled={!session}
-                                onClick={handleOpenCloseSession}>
-                                <XCircle className="mr-2 h-4 w-4" />
-                                Close Session
+                                onClick={handleOpenCloseSession}
+                                aria-label="Close session" title="Close session">
+                                <XCircle className={actionIconClass} />
+                                <span className={actionLabelClass}>Close Session</span>
                             </Button>
                         )}
 
@@ -1072,16 +1069,12 @@ export function Header({
                                         true
                                     )
                                 }
+                                aria-label="Transfer table"
+                                title="Transfer table"
                             >
-                                <ArrowRightLeft
-                                    className="
-                                            mr-2
-                                            h-4
-                                            w-4
-                                        "
-                                />
+                                <ArrowRightLeft className={actionIconClass} />
 
-                                Transfer Table
+                                <span className={actionLabelClass}>Transfer Table</span>
                             </Button>
                         )}
 
@@ -1118,16 +1111,12 @@ export function Header({
                             onClick={
                                 handleNewOrder
                             }
+                            aria-label="New order"
+                            title="New order"
                         >
-                            <Plus
-                                className="
-                                    mr-2
-                                    h-4
-                                    w-4
-                                "
-                            />
+                            <Plus className={actionIconClass} />
 
-                            New Order
+                            <span className={actionLabelClass}>New Order</span>
                         </Button>
 
                         {/* DASHBOARD */}
